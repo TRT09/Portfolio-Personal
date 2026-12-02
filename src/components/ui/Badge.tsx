@@ -11,10 +11,10 @@ export function Badge({
   tone?: "neutral" | "signal" | "alert" | "amber";
 }) {
   const tones: Record<string, string> = {
-    neutral: "bg-ink/[0.04] text-ink-muted border-hairline-strong",
-    signal: "bg-signal-soft text-signal border-signal/15",
-    alert: "bg-alert-soft text-alert border-alert/15",
-    amber: "bg-amber-soft text-amber border-amber/15",
+    neutral: "bg-white/[0.03] text-ink-muted border-hairline-strong",
+    signal: "bg-signal-soft text-signal border-signal/20",
+    alert: "bg-alert-soft text-alert border-alert/20",
+    amber: "bg-amber-soft text-amber border-amber/20",
   };
 
   return (
@@ -30,22 +30,38 @@ export function Badge({
   );
 }
 
+/** Small uppercase mono label with an accent tick — used above section titles. */
 export function Eyebrow({
   children,
   className,
+  index,
 }: {
   children: ReactNode;
   className?: string;
+  index?: string;
 }) {
   return (
-    <div
+    <div className={cn("text-label flex items-center gap-3 text-ink-faint", className)}>
+      {index ? (
+        <span className="text-signal">{index}</span>
+      ) : (
+        <span className="h-px w-5 bg-signal" aria-hidden />
+      )}
+      <span>{children}</span>
+    </div>
+  );
+}
+
+/** Mono tech tag */
+export function Tag({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <span
       className={cn(
-        "flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-faint",
+        "inline-flex items-center rounded-md border border-hairline-strong bg-white/[0.02] px-2.5 py-1 font-mono text-[12px] text-ink-muted transition-colors duration-300",
         className
       )}
     >
-      <span className="h-1.5 w-1.5 rounded-full bg-signal-bright" />
       {children}
-    </div>
+    </span>
   );
 }

@@ -1,60 +1,58 @@
-import { cn } from "@/lib/utils";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
+import { AnchorLink } from "@/components/ui/AnchorLink";
 
-type ButtonBaseProps = {
+type Variant = "primary" | "secondary" | "ghost";
+type Size = "sm" | "md" | "lg";
+
+type ButtonProps = {
   children: ReactNode;
-  variant?: "primary" | "secondary" | "ghost";
-  size?: "sm" | "md" | "lg";
+  href: string;
+  variant?: Variant;
+  size?: Size;
   className?: string;
   icon?: ReactNode;
   iconPosition?: "left" | "right";
-};
-
-type ButtonAsLink = ButtonBaseProps & {
-  href: string;
+  /** Opens in a new tab */
   external?: boolean;
+  /** In-page section link ("/#work") with smooth scroll */
+  anchor?: boolean;
   onClick?: () => void;
+  ariaLabel?: string;
 };
 
-type ButtonAsButton = ButtonBaseProps & {
-  href?: never;
-  external?: never;
-  onClick?: () => void;
-  type?: "button" | "submit";
-};
-
-type ButtonProps = ButtonAsLink | ButtonAsButton;
-
-const variantStyles: Record<NonNullable<ButtonBaseProps["variant"]>, string> = {
+const variantStyles: Record<Variant, string> = {
   primary:
-    "bg-ink text-paper hover:bg-signal border border-ink hover:border-signal",
+    "bg-signal text-[#0a0a0b] border border-signal hover:bg-white hover:border-white",
   secondary:
-    "bg-paper-raised text-ink border border-hairline-strong hover:border-ink",
-  ghost: "bg-transparent text-ink hover:bg-ink/[0.04] border border-transparent",
+    "bg-white/[0.03] text-ink border border-hairline-strong hover:border-white/30 hover:bg-white/[0.06]",
+  ghost:
+    "bg-transparent text-ink-muted border border-transparent hover:text-ink hover:bg-white/[0.04]",
 };
 
-const sizeStyles: Record<NonNullable<ButtonBaseProps["size"]>, string> = {
-  sm: "px-4 py-2 text-[13px] gap-1.5",
-  md: "px-5 py-2.5 text-[14px] gap-2",
-  lg: "px-6 py-3.5 text-[15px] gap-2.5",
+const sizeStyles: Record<Size, string> = {
+  sm: "h-9 px-4 text-[13px] gap-1.5",
+  md: "h-11 px-5 text-[14px] gap-2",
+  lg: "h-12 px-6 text-[15px] gap-2",
 };
 
-export function Button(props: ButtonProps) {
-  const {
-    children,
-    variant = "primary",
-    size = "md",
-    className,
-    icon,
-    iconPosition = "right",
-  } = props;
-  const href = "href" in props ? props.href : undefined;
-  const external = "external" in props ? props.external : undefined;
-  const onClick = "onClick" in props ? props.onClick : undefined;
-  const type = "type" in props ? (props.type ?? "button") : "button";
+export function Button({
+  children,
+  href,
+  variant = "primary",
+  size = "md",
+  className,
+  icon,
+  iconPosition = "right",
+  external,
+  anchor,
+  onClick,
+  ariaLabel,
+}: ButtonProps) {
   const classes = cn(
-    "inline-flex items-center justify-center rounded-full font-medium tracking-[-0.01em] transition-all duration-300 ease-out cursor-pointer select-none whitespace-nowrap",
+    "group/btn inline-flex items-center justify-center rounded-full font-medium tracking-[-0.01em] whitespace-nowrap select-none",
+    "transition-[background-color,border-color,color,transform] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.98]",
     variantStyles[variant],
     sizeStyles[size],
     className
@@ -64,28 +62,48 @@ export function Button(props: ButtonProps) {
     <>
       {icon && iconPosition === "left" && <span className="shrink-0">{icon}</span>}
       <span>{children}</span>
-      {icon && iconPosition === "right" && <span className="shrink-0">{icon}</span>}
+      {icon && iconPosition === "right" && (
+        <span className="shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/btn:-translate-y-px group-hover/btn:translate-x-0.5">
+          {icon}
+        </span>
+      )}
     </>
   );
 
-  if (href) {
-    if (external) {
-      return (
-        <a href={href} target="_blank" rel="noopener noreferrer" className={classes} onClick={onClick}>
-          {content}
-        </a>
-      );
-    }
+  if (external) {
     return (
-      <Link href={href} className={classes} onClick={onClick}>
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={classes}
+        onClick={onClick}
+        aria-label={ariaLabel}
+      >
         {content}
-      </Link>
+      </a>
+    );
+  }
+
+  if (anchor) {
+    return (
+      <AnchorLink href={href} className={classes} onClick={onClick} aria-label={ariaLabel}>
+        {content}
+      </AnchorLink>
+    );
+  }
+
+  if (href.startsWith("mailto:")) {
+    return (
+      <a href={href} className={classes} onClick={onClick} aria-label={ariaLabel}>
+        {content}
+      </a>
     );
   }
 
   return (
-    <button type={type} onClick={onClick} className={classes}>
+    <Link href={href} className={classes} onClick={onClick} aria-label={ariaLabel}>
       {content}
-    </button>
+    </Link>
   );
 }

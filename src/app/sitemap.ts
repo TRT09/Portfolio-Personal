@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
+import { siteUrl } from "@/content/site";
 import { caseStudies } from "@/content/projects";
 
-const siteUrl = "https://example.com"; // TODO: replace with your real domain
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const routes = ["", ...caseStudies.map((c) => `/case-studies/${c.slug}`)];

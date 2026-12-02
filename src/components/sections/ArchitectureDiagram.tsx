@@ -8,10 +8,10 @@ export function ArchitectureDiagram({
   accent,
 }: {
   layers: ArchitectureLayer[];
-  accent: "green" | "amber";
+  accent: "green" | "amber" | "mint";
 }) {
   const accentColor =
-    accent === "green" ? "var(--color-signal-bright)" : "var(--color-amber)";
+    accent === "amber" ? "var(--color-amber)" : accent === "mint" ? "#9fe3bd" : "var(--color-signal)";
 
   return (
     <div className="rounded-2xl border border-hairline-strong bg-paper-raised p-6 md:p-8">

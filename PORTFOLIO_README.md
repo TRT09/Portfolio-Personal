@@ -1,95 +1,50 @@
-# Portfolio
+# Portfolio — Aryan Dubey
 
-A premium, enterprise-grade engineering portfolio built with Next.js (App
-Router), TypeScript, Tailwind CSS, and Framer Motion. Built around two real
-flagship products — **ATLASOPS** (supply chain operational intelligence)
-and **EOCC HQ** (emergency operations command center) — with case-study
-content sourced directly from their live marketing sites.
-
-## Getting started
+Next.js 16 (App Router) · TypeScript · Tailwind CSS v4 · Framer Motion · Lenis.
+Deploys to Vercel as a fully static site.
 
 ```bash
 npm install
-npm run dev
+npm run dev      # http://localhost:3000
+npm run build    # production build
 ```
-
-Open http://localhost:3000.
-
-> **Note on fonts:** this build environment couldn't reach
-> `fonts.googleapis.com`, so `globals.css` currently falls back to a local
-> system-font stack ("Geist" → "Inter" → system-ui) instead of
-> `next/font/google`. If your deploy environment has normal internet access,
-> you can restore real Geist/Geist Mono by reverting `src/app/layout.tsx` to
-> import from `next/font/google` (see the comment there) — the visual design
-> already accounts for either case.
-
-## What's real vs. placeholder
-
-**Real, sourced content:**
-- All ATLASOPS and EOCC HQ case study content (problem, solution, features,
-  architecture, security, tech stack) — pulled directly from
-  atlasops.online and eocchq.online.
-- Live demo / docs links for both products.
-
-**Clearly marked placeholders — search the codebase for `TODO`:**
-- `src/content/site.ts` — your name, title, email, GitHub, LinkedIn, resume.
-- `src/content/experience.ts` — work experience, education, certifications.
-- `src/content/skills.ts` — pre-filled with the real stack visible in both
-  products; adjust to reflect your complete skill set.
-- `src/content/projects.ts` — the `challenge` and `lessons` fields for each
-  case study are placeholders (these are personal/internal details not on
-  the public marketing sites). Also `githubUrl` for each project.
-- `public/projects/atlasops/` and `public/projects/eocc-hq/` — drop real
-  product screenshots here, then update the `src` prop on the
-  `<ScreenshotFrame />` components in
-  `src/app/case-studies/[slug]/page.tsx`.
-- `/public/resume.pdf` — add your résumé.
-- `/public/og-image.png` and `/public/favicon.ico` — replace with your real
-  social preview image and favicon.
-- `siteUrl` constants in `src/app/layout.tsx`, `src/app/sitemap.ts`, and
-  `src/app/robots.ts` — replace `https://example.com` with your real domain.
-- The contact form in `src/components/sections/Contact.tsx` currently only
-  simulates submission — wire it to a real backend (API route, Formspree,
-  Resend, etc.) before relying on it.
 
 ## Structure
 
 ```
 src/
   app/
-    layout.tsx              Root layout, metadata, JSON-LD
-    page.tsx                Homepage (assembles all sections)
-    case-studies/[slug]/     Dynamic case study pages (ATLASOPS, EOCC HQ)
+    layout.tsx               Fonts (Geist / Geist Mono), SEO metadata, JSON-LD
+    page.tsx                 Homepage: Hero → About → Work → Skills → Building now → Contact
+    case-studies/[slug]/     Deep-dive pages for ATLASOPS and EOCC HQ
+    opengraph-image.tsx      Generated 1200×630 social card
+    icon.svg                 AD favicon
     sitemap.ts / robots.ts
   components/
-    layout/                 Navbar, Footer
-    sections/                Hero, About, FeaturedProjects, Skills,
-                              ArchitecturePhilosophy, Experience, Contact,
-                              plus case-study building blocks
-    motion/                  Reveal, StaggerGroup, AnimatedCounter, Magnetic,
-                              SmoothScrollProvider (Lenis)
-    ui/                      Button, Badge/Eyebrow, StatusReadout
-  content/                   All copy & data — separated from components
-  lib/                       cn() utility
+    layout/                  Navbar (active-section pill, mobile menu), Footer
+    sections/                Hero, TerminalCard, About, FeaturedProjects, ProjectShowcase,
+                             Skills, CurrentlyBuilding, Contact, case-study building blocks
+    motion/                  Reveal / StaggerGroup, SmoothScrollProvider (Lenis + scrollToId)
+    ui/                      Button, AnchorLink, Badge / Eyebrow / Tag, Monogram,
+                             SocialLinks, CopyEmail
+  content/                   All copy and data — edit these, not the components
 ```
+
+## Editing content
+
+- `src/content/site.ts` — name, headline, email, GitHub, LinkedIn, site URL, nav.
+- `src/content/projects.ts` — project copy (`shortDescription`, `problemLine`, `stack`
+  drive the homepage; the rest drives the case-study pages).
+- `src/content/skills.ts`, `src/content/currentlyBuilding.ts`.
+- Screenshots live in `public/projects/<slug>/`. To use a new one, update
+  `heroScreenshot` in `projects.ts` and its pixel size in `ProjectShowcase.tsx` /
+  `ScreenshotFrame.tsx` (`screenshotSizes` / `knownSizes`).
 
 ## Design system
 
-- **Palette:** warm paper background (`#FAFAF8`), near-black ink
-  (`#0B0E14`), operational green as the primary signal/accent, with amber
-  and clay reserved strictly for risk/alert contexts — mirroring the actual
-  UI language of both showcased products.
-- **Type:** Geist (display + body) paired with Geist Mono for data, stats,
-  and system-status readouts.
-- **Signature motif:** a persistent "SYS.STATUS: OPERATIONAL" readout
-  (`<StatusReadout />`) that recurs in the nav and footer — a deliberate
-  callback to the Mission Control language used in both ATLASOPS and EOCC
-  HQ.
-
-## Performance & accessibility
-
-- All animations respect `prefers-reduced-motion`.
-- Visible keyboard focus states throughout.
-- Static generation (SSG) for all routes — no client data fetching on the
-  critical path.
-- Images use `next/image` with explicit `sizes` for responsive loading.
+- Dark-first: near-black `#0a0a0b`, graphite surfaces, hairline borders at 7–12% white.
+- One accent: electric lime `#c8f03c` (`signal` token). EOCC uses amber only as its
+  project tint.
+- Type: Geist for everything, Geist Mono for labels, tags and metadata.
+- Motion: one-time entrance and scroll reveals only; everything respects
+  `prefers-reduced-motion` (CSS + Framer `MotionConfig reducedMotion="user"`).

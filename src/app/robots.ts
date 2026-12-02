@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
+import { siteUrl } from "@/content/site";
 
-const siteUrl = "https://example.com"; // TODO: replace with your real domain
 
 export default function robots(): MetadataRoute.Robots {
   return {

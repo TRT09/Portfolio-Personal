@@ -19,15 +19,16 @@ export function Reveal({
   children,
   className,
   delay = 0,
-  y = 16,
-  duration = 0.7,
+  y = 32,
+  duration = 1,
   once = true,
 }: RevealProps) {
   const variants: Variants = {
-    hidden: { opacity: 0, y },
+    hidden: { opacity: 0, y, filter: "blur(8px)" },
     visible: {
       opacity: 1,
       y: 0,
+      filter: "blur(0px)",
       transition: { duration, delay, ease: easeOutExpo },
     },
   };
@@ -37,7 +38,7 @@ export function Reveal({
       className={className}
       initial="hidden"
       whileInView="visible"
-      viewport={{ once, margin: "-80px" }}
+      viewport={{ once, margin: "-10% 0px" }}
       variants={variants}
     >
       {children}
@@ -72,7 +73,7 @@ export function StaggerGroup({
       className={className}
       initial="hidden"
       whileInView="visible"
-      viewport={{ once, margin: "-80px" }}
+      viewport={{ once, margin: "-10% 0px" }}
       variants={variants}
     >
       {children}
@@ -83,18 +84,19 @@ export function StaggerGroup({
 export function StaggerItem({
   children,
   className,
-  y = 14,
+  y = 28,
 }: {
   children: ReactNode;
   className?: string;
   y?: number;
 }) {
   const variants: Variants = {
-    hidden: { opacity: 0, y },
+    hidden: { opacity: 0, y, scale: 0.98 },
     visible: {
       opacity: 1,
       y: 0,
-      transition: { duration: 0.6, ease: easeOutExpo },
+      scale: 1,
+      transition: { duration: 0.8, ease: easeOutExpo },
     },
   };
 

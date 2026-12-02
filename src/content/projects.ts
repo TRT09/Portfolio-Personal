@@ -35,31 +35,46 @@ export type CaseStudy = {
   tagline: string;
   category: string;
   summary: string;
+  /** Short homepage copy */
+  shortDescription: string;
+  problemLine: string;
+  /** Homepage label above the problem line (default "The problem") */
+  problemLabel?: string;
+  stack: string[];
   liveUrl?: string;
+  /** Button text for liveUrl (default "View Live Project") */
+  liveLabel?: string;
   githubUrl?: string;
   docsUrl?: string;
-  accent: "green" | "amber";
+  /** Honest status note, e.g. prototype / not notarized */
+  status?: string;
+  accent: "green" | "amber" | "mint";
   heroScreenshot?: ProjectScreenshot;
   galleryScreenshots?: ProjectScreenshot[];
-  problem: TitledItem[];
+  problem?: TitledItem[];
   solution: string;
+  solutionTitle?: string;
   solutionPoints: string[];
   features: TitledItem[];
   technology: string[];
   architecture: ArchitectureLayer[];
   architectureNarrative: TitledItem[];
-  integrationNote: string;
+  integrationNote?: string;
+  noteTitle?: string;
+  challengesEyebrow?: string;
   technicalChallenges: TitledItem[];
-  businessValue: TitledItem[];
-  roadmap: TitledItem[];
-  lessonsLearned: TitledItem[];
-  deploymentContext: string;
-  operators: OperatorProfile[];
-  deploymentStories: DeploymentStory[];
-  deploymentConstraints: TitledItem[];
-  adoptionOutcomes: TitledItem[];
-  rolloutPhases: { phase: string; goal: string }[];
-  metrics: { label: string; value: string }[];
+  testing?: { title: string; intro: string; points: string[] };
+  privacy?: TitledItem[];
+  businessValue?: TitledItem[];
+  roadmap?: TitledItem[];
+  lessonsLearned?: TitledItem[];
+  deploymentContext?: string;
+  operators?: OperatorProfile[];
+  deploymentStories?: DeploymentStory[];
+  deploymentConstraints?: TitledItem[];
+  adoptionOutcomes?: TitledItem[];
+  rolloutPhases?: { phase: string; goal: string }[];
+  metrics?: { label: string; value: string }[];
 };
 
 export const caseStudies: CaseStudy[] = [
@@ -68,6 +83,11 @@ export const caseStudies: CaseStudy[] = [
     name: "ATLASOPS",
     tagline: "Enterprise Supply Chain Operations Platform",
     category: "Supply Chain Operations",
+    shortDescription:
+      "A unified operational intelligence platform designed to help teams monitor supply chains, manage inventory, understand operational risks, and make better-informed decisions.",
+    problemLine:
+      "Inventory, procurement, logistics and manufacturing live in separate tools — so problems hide in the gaps until they get expensive. ATLASOPS brings them into one operational model with explainable risk signals.",
+    stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "FastAPI"],
     summary:
       "A deployment built around how supply chain teams actually work — centralizing inventory, procurement, logistics, and manufacturing into one operational picture so analysts and leaders can monitor the business and act before disruptions land.",
     liveUrl: "https://www.atlasops.online",
@@ -374,6 +394,11 @@ export const caseStudies: CaseStudy[] = [
     name: "EOCC HQ",
     tagline: "Enterprise Emergency Operations Platform",
     category: "Emergency Operations",
+    shortDescription:
+      "An emergency operations coordination platform designed to bring critical information, incident management, and operational decision-making into one unified environment.",
+    problemLine:
+      "During a response, incidents, resources and hospital capacity are tracked in different places. EOCC HQ fuses them into one shared picture with prioritized, explainable recommendations.",
+    stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "FastAPI"],
     summary:
       "A deployment built for how emergency teams coordinate under pressure — one command center fusing incidents, resources, and situational context so managers, analysts, and executives share the same operational picture when minutes matter.",
     liveUrl: "https://www.eocchq.online",
@@ -671,6 +696,174 @@ export const caseStudies: CaseStudy[] = [
       { label: "Operational modules", value: "10" },
       { label: "Shared picture", value: "1 model" },
       { label: "Architecture", value: "Modular" },
+    ],
+  },
+  {
+    slug: "motion",
+    name: "Motion",
+    tagline: "Hand-Gesture Control for macOS",
+    category: "Native macOS App",
+    shortDescription:
+      "A native macOS menu-bar app that turns the built-in camera into a touchless trackpad — point to move, pinch to click, sweep your palm to scroll and switch tabs. Runs entirely on-device.",
+    problemLabel: "The challenge",
+    problemLine:
+      "A 30 fps webcam is a noisy input device. Making it feel like a trackpad meant a camera-independent gesture engine: tremor filtering, a pinch that doesn't drag the cursor, exactly one click per pinch, and gestures that never collide.",
+    stack: ["Swift", "SwiftUI", "AppKit", "Apple Vision", "AVFoundation"],
+    summary:
+      "A native macOS menu-bar app that lets you control your Mac with hand gestures through the built-in camera. It runs entirely on-device — no account, no network, and no third-party code.",
+    status: "Early-access prototype · Apple silicon, macOS 14+ · ad hoc signed, not notarized",
+    liveUrl: "https://motionmac.vercel.app",
+    liveLabel: "Visit Website",
+    accent: "mint",
+    heroScreenshot: {
+      src: "/projects/motion/site-hero.webp",
+      label: "motionmac.vercel.app",
+      alt: "Motion product website: headline 'Control your Mac with a wave of your hand.' above an illustrated MacBook controlled by hand gestures",
+    },
+    galleryScreenshots: [
+      {
+        src: "/projects/motion/gesture-demo.webp",
+        label: "Animated gesture demo",
+        alt: "Illustrated demo from the Motion website: a pointing hand moves the cursor ring over a browser window, with a camera preview reading 'Pointing · pinch to click'",
+      },
+    ],
+    solutionTitle: "A touchless trackpad, built from the engine up.",
+    solution:
+      "Motion pipes camera frames through Apple Vision hand-pose detection into a pure-Swift gesture engine, then turns the recognised actions into real pointer, click, scroll, tab and window events. Frames are processed in memory and dropped immediately.",
+    solutionPoints: [
+      "Point to move the cursor, pinch to click — with an on-screen ring showing the current gesture state.",
+      "Sweep a palm vertically to scroll, horizontally to switch tabs; two hands together switch windows.",
+      "A live camera preview with a hand skeleton and plain-language status, plus a guided permission flow.",
+      "On-device only: no network calls, no recording, tracking off at launch, camera released instantly on Stop.",
+    ],
+    features: [
+      { title: "Point to move", description: "Index-finger pointing drives the system cursor through a 120 Hz glide animator." },
+      { title: "Pinch to click", description: "Exactly one click per pinch, with the pointer frozen and rolled back so it doesn't slip." },
+      { title: "Palm scroll", description: "Vertical palm strokes scroll, direction-locked so diagonal drift never switches tabs." },
+      { title: "Tab swipe", description: "Horizontal palm strokes press the app's own Next/Previous Tab menu command." },
+      { title: "Two-hand window switch", description: "Both palms moving together cycle windows in a stable custom order." },
+      { title: "Live feedback", description: "Cursor ring, floating camera preview with a hand skeleton, and plain-language status." },
+    ],
+    technology: [
+      "Swift 6.1 toolchain",
+      "SwiftUI",
+      "AppKit",
+      "AVFoundation",
+      "Apple Vision",
+      "Quartz Event Services",
+      "Accessibility API",
+      "Core Animation",
+      "Swift Package Manager",
+      "Swift Testing",
+    ],
+    architecture: [
+      { name: "MotionCore", detail: "Pure-Swift gesture engine" },
+      { name: "TrackingEngine", detail: "Capture → Vision → recognise → dispatch" },
+      { name: "Input layer", detail: "120 Hz pointer · events · tabs · windows" },
+      { name: "UI layer", detail: "Menu bar · overlay · preview · permissions" },
+      { name: "Threading", detail: "Separate queues · generation counter" },
+    ],
+    architectureNarrative: [
+      {
+        title: "MotionCore",
+        description:
+          "A pure-Swift gesture engine with no camera, UI or system dependencies. Hand-joint positions go in; actions like move, click, scroll, switch tab or switch window come out. That separation is what makes it fully unit-testable.",
+      },
+      {
+        title: "TrackingEngine",
+        description:
+          "AVFoundation capture feeds Vision's hand-pose request (21 joints per hand, up to two hands), then the recogniser, then dispatch. Frames are never stored.",
+      },
+      {
+        title: "Input layer",
+        description:
+          "A 120 Hz pointer animator plus separate classes for posting CGEvents, switching tabs through the Accessibility API, and cycling windows via CGWindowList.",
+      },
+      {
+        title: "UI layer",
+        description:
+          "SwiftUI for the menu-bar panel; AppKit for the status item, popover, click-through cursor overlay, floating camera preview and lifecycle. The skeleton is drawn with CAShapeLayer.",
+      },
+      {
+        title: "Threading",
+        description:
+          "Separate queues for the camera session, video processing, pointer animation and slower Accessibility actions. A lock-protected generation counter makes Stop take effect immediately.",
+      },
+      {
+        title: "Build & packaging",
+        description:
+          "Swift Package Manager and Command Line Tools only — no Xcode project. A bash script assembles the bundle, ad hoc signs it with a pinned designated requirement, zips it and runs automated bundle checks.",
+      },
+    ],
+    challengesEyebrow: "Engineering highlights",
+    technicalChallenges: [
+      {
+        title: "Pinch without the cursor slipping",
+        description:
+          "Bending a finger to pinch moves the fingertip. Motion freezes the pointer as the thumb approaches, using a threshold that adapts to where each person's thumb normally rests, and rolls the pointer back about 120 ms to where it was before the finger started bending.",
+      },
+      {
+        title: "Exactly one click per pinch",
+        description:
+          "A re-arm state machine with hysteresis requires the fingers to separate before the next click. A hand that enters the camera view already pinched does nothing.",
+      },
+      {
+        title: "Smooth pointer from a 30 fps camera",
+        description:
+          "A One Euro filter removes tremor while keeping fast movement responsive. An exponential glide then moves the cursor 120 times a second between camera frames, with no overshoot and an exact settle.",
+      },
+      {
+        title: "Gestures that never collide",
+        description:
+          "Each palm stroke locks to vertical (scroll) or horizontal (tab swipe). Two-hand gestures take priority over one-hand ones, both palms must move together and in proportion, and a short settle period prevents a stray tab switch after a window swipe.",
+      },
+      {
+        title: "Stable window cycling",
+        description:
+          "Cycling by front-to-back order just bounces between the two most recent windows. A custom cycle order that doesn't reshuffle as windows come forward fixes that.",
+      },
+      {
+        title: "Distance-independent poses",
+        description:
+          "Finger extension and pinch distance are measured relative to palm length, with aspect-ratio correction, so detection works at any distance from the camera.",
+      },
+      {
+        title: "Permissions that survive rebuilds",
+        description:
+          "Ad hoc signing normally ties macOS privacy grants to one exact build. Pinning the code-signing requirement to the bundle identifier keeps Camera and Accessibility permissions valid across rebuilds.",
+      },
+    ],
+    testing: {
+      title: "35 tests, no camera required.",
+      intro:
+        "Unit tests written with Swift Testing run on synthetic hands generated in code, so the whole gesture engine is verified without a camera.",
+      points: [
+        "Left and right hands, and pointer mapping to the screen corners",
+        "Tremor smoothing and fast-movement responsiveness",
+        "Held pinches, re-arming after release, and a hand entering already pinched",
+        "Tracking loss, and diagonal drift during a scroll",
+        "One tab change per swipe; two-hand swipes without accidental tab changes",
+        "Window order stability and pointer glide behaviour",
+        "Automated bundle checks: metadata, Apple silicon build, macOS 14 target, signature and ZIP round-trip",
+      ],
+    },
+    privacy: [
+      {
+        title: "On-device only",
+        description: "No network calls, no account, no recording. Frames are processed in memory and dropped.",
+      },
+      {
+        title: "Off by default",
+        description: "Tracking is off at launch; the camera is released instantly on Stop, Quit, sleep or user switch.",
+      },
+      {
+        title: "Clear feedback",
+        description: "A cursor ring shows gesture state, and the camera preview explains what Motion sees in plain language.",
+      },
+      {
+        title: "Guided onboarding",
+        description: "The permission flow shows which permission still needs attention, with a Relaunch button.",
+      },
     ],
   },
 ];

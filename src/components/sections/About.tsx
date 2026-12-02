@@ -1,108 +1,106 @@
+import Image from "next/image";
 import { Eyebrow } from "@/components/ui/Badge";
 import { Reveal, StaggerGroup, StaggerItem } from "@/components/motion/Reveal";
+import { TextReveal } from "@/components/motion/TextReveal";
+import { personal } from "@/content/site";
 
-const concepts: { title: string; description: string }[] = [
+const traits = [
   {
-    title: "Stakeholder mapping",
-    description:
-      "I start by identifying who owns each decision, what they need to see, and what happens if the system is wrong.",
+    title: "Bridges business & technology",
+    text: "I start with how the operation works and who owns each decision, then translate that into requirements and systems engineers can build.",
   },
   {
-    title: "Workflow decomposition",
-    description:
-      "Ambiguous operational problems get broken into concrete loops — intake, unify, assess, decide, act — so each step can be deployed and validated.",
+    title: "Structured problem solver",
+    text: "I break ambiguous problems into clear, answerable steps and plan delivery in phases, so each stage earns trust before the next.",
   },
   {
-    title: "Operational intelligence",
-    description:
-      "Turning fragmented data into one trustworthy picture is the foundation every downstream recommendation depends on.",
-  },
-  {
-    title: "Phased value delivery",
-    description:
-      "I ship trust before automation — a read-only picture first, then scoring, then recommendations, then workflow automation.",
-  },
-  {
-    title: "Explainability under pressure",
-    description:
-      "Operators and executives need to defend decisions. Every signal should trace back to the data and logic that produced it.",
-  },
-  {
-    title: "Adoption & trust",
-    description:
-      "Software only works if people use it. I design for where adoption breaks down — unclear outputs, wrong role views, or black-box recommendations.",
-  },
-  {
-    title: "AI-assisted decision support",
-    description:
-      "AI summarizes, explains, and accelerates — but deterministic logic owns the decision path so accountability stays with the operator.",
-  },
-  {
-    title: "Integration reality",
-    description:
-      "Real deployments meet organizations where their data lives — through documented APIs and configurable connectors, stated honestly.",
+    title: "Hands-on technical depth",
+    text: "I've designed and built real systems myself — web platforms, APIs, databases and a native Mac app — so I can lead technical conversations credibly.",
   },
 ];
 
 export function About() {
   return (
-    <section id="about" className="section-py border-t border-hairline">
-      <div className="container-page">
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-[0.85fr_1.15fr]">
+    <section id="about" aria-labelledby="about-title" className="section-py border-t border-hairline">
+      <div className="container-page grid grid-cols-1 gap-12 lg:grid-cols-[220px_1fr] lg:gap-20">
+        <Reveal>
+          <Eyebrow index="01">About</Eyebrow>
+          <figure className="mt-8 flex items-center gap-5 lg:block">
+            <div className="group relative w-28 shrink-0 sm:w-32 lg:w-[200px]">
+              <div
+                aria-hidden
+                className="absolute -inset-[5px] rounded-full bg-[conic-gradient(from_210deg,rgba(200,240,60,0.55),transparent_30%,transparent_70%,rgba(255,255,255,0.18))] opacity-70 transition-opacity duration-700 group-hover:opacity-100"
+              />
+              <div className="relative overflow-hidden rounded-full bg-paper p-[3px]">
+                <Image
+                  src="/images/aryan-dubey.webp"
+                  alt="Portrait of Aryan Dubey, smiling, in a denim shirt"
+                  width={560}
+                  height={560}
+                  sizes="(min-width: 1024px) 200px, 128px"
+                  className="aspect-square w-full rounded-full object-cover grayscale-[35%] transition-[filter,transform] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03] group-hover:grayscale-0"
+                />
+              </div>
+            </div>
+            <figcaption className="font-mono text-[12px] leading-relaxed text-ink-faint lg:mt-7">
+              <span className="block text-ink-muted">{personal.name}</span>
+              {personal.education.degree}
+              <br />
+              {personal.education.school}
+            </figcaption>
+          </figure>
+        </Reveal>
+
+        <div>
           <Reveal>
-            <Eyebrow>How I Think</Eyebrow>
-            <h2 className="mt-5 max-w-sm text-[2rem] font-semibold leading-[1.12] tracking-[-0.025em] text-ink">
-              I start with the operation, not the code.
+            <h2
+              id="about-title"
+              className="max-w-[24ch] text-[clamp(1.75rem,3.6vw,2.75rem)] font-medium leading-[1.15] tracking-[-0.03em] text-ink"
+            >
+              <TextReveal
+                stagger={0.025}
+                segments={[
+                  { text: "I'm Aryan. I work where business operations meet technology" },
+                  {
+                    text: "and turn messy, real-world problems into systems people can rely on.",
+                    className: "text-ink-faint",
+                  },
+                ]}
+              />
             </h2>
           </Reveal>
 
-          <Reveal delay={0.1}>
-            <div className="space-y-5 text-[16px] leading-[1.75] text-ink-muted">
-              <p>
-                I enjoy understanding how organizations operate before thinking
-                about technology. Whether the problem involves supply chains,
-                emergency response, healthcare operations, or enterprise
-                workflows, I like learning how people make decisions, where
-                bottlenecks exist, and how software can simplify those
-                processes.
-              </p>
-              <p>
-                What interests me most is the deployment side — how teams
-                actually use software, where adoption breaks down, and what it
-                takes to make a system trustworthy in someone else&apos;s
-                workflow. Building the platform is necessary; making it useful to
-                the person accountable for the outcome is the harder part.
-              </p>
-              <p>
-                My focus is on connecting business operations, data, and
-                technology so operators can make faster, better-informed
-                decisions — with outputs they can explain and defend.
-              </p>
-              <p className="text-ink">
-                Good software starts with understanding people, workflows, and
-                operational challenges rather than writing code first.
-              </p>
-            </div>
+          <Reveal delay={0.1} className="mt-10 grid max-w-[46rem] grid-cols-1 gap-6 text-[16px] leading-[1.75] text-ink-muted sm:grid-cols-2 sm:gap-10">
+            <p>
+              I&apos;m interested in how organizations actually run: where decisions get made,
+              where information gets stuck, and how the right technology makes the whole
+              operation clearer. That&apos;s what led me to build platforms for supply-chain
+              and emergency operations.
+            </p>
+            <p>
+              I&apos;m looking for a role in IT and technology management where I can work
+              with stakeholders, shape requirements and lead delivery, while staying close
+              enough to the technology to make sound decisions about it.
+            </p>
           </Reveal>
-        </div>
 
-        <StaggerGroup
-          className="mt-16 grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-hairline-strong bg-hairline sm:grid-cols-2 lg:grid-cols-4"
-          stagger={0.04}
-        >
-          {concepts.map((c) => (
-            <StaggerItem key={c.title}>
-              <div className="h-full bg-paper-raised p-6">
-                <h3 className="text-[14.5px] font-semibold tracking-[-0.01em] text-ink">
-                  {c.title}
+          <StaggerGroup className="mt-16 grid grid-cols-1 border-t border-hairline sm:grid-cols-3">
+            {traits.map((t, i) => (
+              <StaggerItem
+                key={t.title}
+                className="group border-b border-hairline py-7 sm:border-b-0 sm:border-r sm:px-7 sm:first:pl-0 sm:last:border-r-0"
+              >
+                <span className="font-mono text-[11px] text-ink-faint transition-colors duration-300 group-hover:text-signal">
+                  0{i + 1}
+                </span>
+                <h3 className="mt-3 text-[17px] font-medium tracking-[-0.015em] text-ink">
+                  {t.title}
                 </h3>
-                <p className="mt-2.5 text-[13px] leading-[1.6] text-ink-muted">
-                  {c.description}
-                </p>
-              </div>
-            </StaggerItem>
-          ))}
-        </StaggerGroup>
+                <p className="mt-2 text-[14px] leading-[1.6] text-ink-muted">{t.text}</p>
+              </StaggerItem>
+            ))}
+          </StaggerGroup>
+        </div>
       </div>
     </section>
   );

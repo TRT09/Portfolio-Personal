@@ -1,11 +1,12 @@
 "use client";
 
-import { useRef, type ReactNode, type MouseEvent } from "react";
-import { motion, useMotionValue, useSpring } from "framer-motion";
+import { useRef, type ReactNode, type PointerEvent } from "react";
+import { motion, useMotionValue, useSpring, useReducedMotion } from "framer-motion";
 
+/** Gently pulls its child toward the cursor (mouse/pen only). */
 export function Magnetic({
   children,
-  strength = 0.35,
+  strength = 0.3,
   className,
 }: {
   children: ReactNode;
@@ -13,22 +14,18 @@ export function Magnetic({
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const springX = useSpring(x, { stiffness: 200, damping: 16, mass: 0.4 });
-  const springY = useSpring(y, { stiffness: 200, damping: 16, mass: 0.4 });
+  const reduce = useReducedMotion();
+  const x = useSpring(useMotionValue(0), { stiffness: 220, damping: 18, mass: 0.5 });
+  const y = useSpring(useMotionValue(0), { stiffness: 220, damping: 18, mass: 0.5 });
 
-  function handleMouseMove(e: MouseEvent<HTMLDivElement>) {
-    const el = ref.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const relX = e.clientX - rect.left - rect.width / 2;
-    const relY = e.clientY - rect.top - rect.height / 2;
-    x.set(relX * strength);
-    y.set(relY * strength);
+  function move(e: PointerEvent<HTMLDivElement>) {
+    if (reduce || e.pointerType === "touch" || !ref.current) return;
+    const r = ref.current.getBoundingClientRect();
+    x.set((e.clientX - r.left - r.width / 2) * strength);
+    y.set((e.clientY - r.top - r.height / 2) * strength);
   }
 
-  function handleMouseLeave() {
+  function leave() {
     x.set(0);
     y.set(0);
   }
@@ -36,10 +33,10 @@ export function Magnetic({
   return (
     <motion.div
       ref={ref}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      style={{ x: springX, y: springY }}
-      className={className}
+      onPointerMove={move}
+      onPointerLeave={leave}
+      style={{ x, y }}
+      className={className ?? "inline-block"}
     >
       {children}
     </motion.div>

@@ -1,60 +1,67 @@
-import { cn } from "@/lib/utils";
 import Image from "next/image";
 import { HiOutlinePhotograph } from "react-icons/hi";
+import { cn } from "@/lib/utils";
+
+const knownSizes: Record<string, { w: number; h: number }> = {
+  "/projects/atlasops/mission-control.png": { w: 1024, h: 452 },
+  "/projects/eocc-hq/mission-control.png": { w: 1024, h: 499 },
+  "/projects/motion/site-hero.webp": { w: 2048, h: 1000 },
+  "/projects/motion/gesture-demo.webp": { w: 1600, h: 1121 },
+};
 
 /**
- * Renders a real screenshot if `src` is provided (e.g. "/projects/atlasops/mission-control.png"
- * placed in /public), otherwise renders a clean placeholder frame so the layout
- * still looks intentional before screenshots are added.
+ * Browser-style frame for a real product screenshot. Shows the full image at
+ * its natural aspect ratio; falls back to a neutral placeholder without `src`.
  */
 export function ScreenshotFrame({
   src,
   alt,
   label,
   className,
-  aspect = "16/10",
+  priority,
 }: {
   src?: string;
   alt: string;
   label?: string;
   className?: string;
   aspect?: string;
+  priority?: boolean;
 }) {
+  const size = (src && knownSizes[src]) || { w: 1024, h: 512 };
+
   return (
     <div
       className={cn(
-        "group relative overflow-hidden rounded-2xl border border-hairline-strong bg-paper-raised shadow-[0_30px_70px_-40px_rgba(11,14,20,0.25)]",
+        "relative overflow-hidden rounded-2xl border border-hairline-strong bg-[#0d0d0f] shadow-[0_40px_100px_-50px_rgba(0,0,0,0.9)]",
         className
       )}
     >
       <div className="flex items-center gap-2 border-b border-hairline px-4 py-2.5">
-        <span className="h-2 w-2 rounded-full bg-alert/50" />
-        <span className="h-2 w-2 rounded-full bg-amber/50" />
-        <span className="h-2 w-2 rounded-full bg-signal-bright/60" />
+        <span className="h-2 w-2 rounded-full bg-white/10" />
+        <span className="h-2 w-2 rounded-full bg-white/10" />
+        <span className="h-2 w-2 rounded-full bg-white/10" />
         {label && (
-          <span className="ml-2 font-mono text-[10.5px] uppercase tracking-[0.08em] text-ink-faint">
+          <span className="ml-2 font-mono text-[10.5px] uppercase tracking-[0.1em] text-ink-faint">
             {label}
           </span>
         )}
       </div>
-      <div className="relative w-full" style={{ aspectRatio: aspect }}>
-        {src ? (
-          <Image
-            src={src}
-            alt={alt}
-            fill
-            className="object-cover object-top"
-            sizes="(max-width: 768px) 100vw, 50vw"
-          />
-        ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[repeating-linear-gradient(135deg,rgba(11,14,20,0.025)_0px,rgba(11,14,20,0.025)_1px,transparent_1px,transparent_12px)] text-ink-faint">
-            <HiOutlinePhotograph size={28} />
-            <span className="font-mono text-[11px]">
-              TODO: add screenshot — {alt}
-            </span>
-          </div>
-        )}
-      </div>
+      {src ? (
+        <Image
+          src={src}
+          alt={alt}
+          width={size.w}
+          height={size.h}
+          priority={priority}
+          sizes="(max-width: 1100px) 100vw, 1100px"
+          className="h-auto w-full"
+        />
+      ) : (
+        <div className="flex aspect-[16/9] w-full flex-col items-center justify-center gap-2 text-ink-faint">
+          <HiOutlinePhotograph size={28} />
+          <span className="font-mono text-[11px]">{alt}</span>
+        </div>
+      )}
     </div>
   );
 }

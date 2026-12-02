@@ -1,29 +1,37 @@
+import { caseStudies } from "@/content/projects";
 import { Eyebrow } from "@/components/ui/Badge";
 import { Reveal } from "@/components/motion/Reveal";
-import { ProjectCard } from "@/components/sections/ProjectCard";
-import { caseStudies } from "@/content/projects";
+import { TextReveal } from "@/components/motion/TextReveal";
+import { ProjectShowcase } from "@/components/sections/ProjectShowcase";
 
 export function FeaturedProjects() {
   return (
-    <section id="projects" className="section-py border-t border-hairline">
+    <section id="work" aria-labelledby="work-title" className="section-py border-t border-hairline">
       <div className="container-page">
-        <Reveal className="max-w-2xl">
-          <Eyebrow>Featured Projects</Eyebrow>
-          <h2 className="mt-5 text-[2.1rem] font-semibold leading-[1.12] tracking-[-0.025em] text-ink sm:text-[2.5rem]">
-            Deployments designed around real operators.
-          </h2>
-          <p className="mt-4 text-[15.5px] leading-[1.65] text-ink-muted">
-            Each case study walks through the operational problem, who makes
-            the decisions, what constraints they face, and what was built so
-            they can trust it enough to act — not just features on a dashboard.
+        <Reveal className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <Eyebrow index="02">Selected Work</Eyebrow>
+            <h2
+              id="work-title"
+              className="text-display mt-6 text-[clamp(2.5rem,6vw,4.5rem)]"
+            >
+              <TextReveal
+                segments={[
+                  { text: "Real products,", br: true },
+                  { text: "built end to end.", className: "text-ink-faint" },
+                ]}
+              />
+            </h2>
+          </div>
+          <p className="max-w-[22rem] text-[15px] leading-[1.65] text-ink-muted">
+            Each one started with a real operational problem. I scoped it, designed the
+            system and delivered it — from requirements to a working product.
           </p>
         </Reveal>
 
-        <div className="mt-14 flex flex-col gap-7">
+        <div className="mt-20 flex flex-col gap-28 md:gap-36">
           {caseStudies.map((project, i) => (
-            <Reveal key={project.slug} delay={i * 0.08}>
-              <ProjectCard project={project} index={i + 1} />
-            </Reveal>
+            <ProjectShowcase key={project.slug} project={project} index={i + 1} />
           ))}
         </div>
       </div>

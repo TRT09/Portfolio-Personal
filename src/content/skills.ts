@@ -5,64 +5,39 @@ export type SkillCategory = {
 
 export const skillCategories: SkillCategory[] = [
   {
-    category: "Languages",
-    items: ["TypeScript", "Python", "SQL", "JavaScript"],
-  },
-  {
-    category: "Backend",
-    items: ["FastAPI", "REST API design", "Domain services", "JWT authentication"],
-  },
-  {
-    category: "Frontend",
-    items: ["Next.js", "React", "TailwindCSS", "Framer Motion"],
-  },
-  {
-    category: "Architecture",
+    category: "Business & Delivery",
     items: [
-      "Modular system design",
-      "Layered services",
-      "API-first design",
-      "Operational data modeling",
+      "Requirements Analysis",
+      "Workflow & Process Modeling",
+      "Stakeholder Communication",
+      "Phased Rollout Planning",
+      "Executive Reporting",
     ],
   },
   {
-    category: "Cloud",
-    items: ["Docker", "Containerized deployment", "Environment-based config"],
-  },
-  {
-    category: "Databases",
-    items: ["PostgreSQL", "Relational data modeling", "Schema design"],
-  },
-  {
-    category: "AI",
+    category: "Systems & Architecture",
     items: [
-      "Grounded LLM summaries",
-      "AI-assisted decision support",
-      "Explainable risk modeling",
+      "System Design",
+      "API-First Design",
+      "Modular Architecture",
+      "Data Modeling",
+      "Role-Based Access Control",
     ],
   },
   {
-    category: "Developer Tools",
-    items: ["Git", "OpenAPI / Swagger", "CI/CD", "Observability tooling"],
+    category: "Web Development",
+    items: ["React", "Next.js", "TypeScript", "Tailwind CSS", "Python", "FastAPI", "PostgreSQL"],
   },
   {
-    category: "Deployment & Delivery",
-    items: [
-      "Workflow mapping",
-      "Stakeholder communication",
-      "Phased rollouts",
-      "Requirements decomposition",
-      "Executive briefings",
-      "Demo-driven validation",
-    ],
+    category: "Native macOS",
+    items: ["Swift", "SwiftUI", "AppKit", "Apple Vision", "AVFoundation"],
   },
   {
-    category: "Enterprise Concepts",
-    items: [
-      "Operational intelligence",
-      "Decision support systems",
-      "Integration architecture",
-      "Role-based access control",
-    ],
+    category: "Tools & Operations",
+    items: ["Git", "Docker", "CI/CD", "Environment Configuration", "Automated Testing"],
+  },
+  {
+    category: "AI & Decision Support",
+    items: ["LLM Integration", "AI-Assisted Decision Support", "Explainable Systems"],
   },
 ];

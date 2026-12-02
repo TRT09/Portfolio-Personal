@@ -1,28 +1,24 @@
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Hero } from "@/components/sections/Hero";
+import { ProofStrip } from "@/components/sections/ProofStrip";
 import { About } from "@/components/sections/About";
-import { DeploymentApproach } from "@/components/sections/DeploymentApproach";
 import { FeaturedProjects } from "@/components/sections/FeaturedProjects";
-import { CurrentlyBuilding } from "@/components/sections/CurrentlyBuilding";
-import { EngineeringPrinciples } from "@/components/sections/EngineeringPrinciples";
-import { WhyEnterprise } from "@/components/sections/WhyEnterprise";
 import { Skills } from "@/components/sections/Skills";
+import { CurrentlyBuilding } from "@/components/sections/CurrentlyBuilding";
 import { Contact } from "@/components/sections/Contact";
 
 export default function Home() {
   return (
     <>
       <Navbar />
-      <main className="flex-1">
+      <main id="main" className="flex-1">
         <Hero />
+        <ProofStrip />
         <About />
-        <DeploymentApproach />
         <FeaturedProjects />
-        <CurrentlyBuilding />
-        <EngineeringPrinciples />
-        <WhyEnterprise />
         <Skills />
+        <CurrentlyBuilding />
         <Contact />
       </main>
       <Footer />

@@ -1,48 +1,52 @@
+import { skillCategories } from "@/content/skills";
 import { Eyebrow } from "@/components/ui/Badge";
 import { Reveal, StaggerGroup, StaggerItem } from "@/components/motion/Reveal";
-import { skillCategories } from "@/content/skills";
+import { TextReveal } from "@/components/motion/TextReveal";
+import { Spotlight } from "@/components/motion/Spotlight";
 
 export function Skills() {
   return (
-    <section id="skills" className="section-py border-t border-hairline">
+    <section id="skills" aria-labelledby="skills-title" className="section-py border-t border-hairline">
       <div className="container-page">
-        <Reveal className="max-w-2xl">
-          <Eyebrow>Skills</Eyebrow>
-          <h2 className="mt-5 text-[2.1rem] font-semibold leading-[1.12] tracking-[-0.025em] text-ink sm:text-[2.5rem]">
-            Organized by where it lives in the system.
-          </h2>
-          <p className="mt-4 text-[15.5px] leading-[1.65] text-ink-muted">
-            Grouped from the language up through the enterprise concepts that
-            shape how a platform is designed.
+        <Reveal className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <Eyebrow index="03">Skills</Eyebrow>
+            <h2 id="skills-title" className="text-display mt-6 text-[clamp(2.5rem,6vw,4.5rem)]">
+              <TextReveal segments={[{ text: "What I bring." }]} />
+            </h2>
+          </div>
+          <p className="max-w-[22rem] text-[15px] leading-[1.65] text-ink-muted">
+            Business analysis and delivery, backed by hands-on technical depth — and
+            every item here is put to work in the projects above.
           </p>
         </Reveal>
 
         <StaggerGroup
-          className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
-          stagger={0.06}
+          className="mt-16 grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-hairline bg-hairline sm:grid-cols-2 lg:grid-cols-3"
+          stagger={0.05}
         >
-          {skillCategories.map((cat) => (
-            <StaggerItem key={cat.category}>
-              <div className="group h-full rounded-2xl border border-hairline-strong bg-paper-raised p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_50px_-30px_rgba(11,14,20,0.25)]">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-[14px] font-semibold tracking-[-0.01em] text-ink">
-                    {cat.category}
-                  </h3>
-                  <span className="font-mono text-[11px] text-ink-faint">
-                    {String(cat.items.length).padStart(2, "0")}
-                  </span>
-                </div>
-                <div className="mt-4 flex flex-wrap gap-1.5">
-                  {cat.items.map((item) => (
-                    <span
-                      key={item}
-                      className="rounded-md border border-hairline bg-paper px-2.5 py-1.5 text-[12.5px] text-ink-muted transition-colors group-hover:border-hairline-strong"
-                    >
-                      {item}
-                    </span>
-                  ))}
-                </div>
+          {skillCategories.map((cat, i) => (
+            <StaggerItem key={cat.category} className="group h-full bg-paper transition-colors duration-500 hover:bg-paper-raised">
+              <Spotlight size={320} className="h-full p-7 sm:p-8">
+              <div className="flex items-baseline justify-between">
+                <h3 className="text-[15px] font-medium tracking-[-0.01em] text-ink">
+                  {cat.category}
+                </h3>
+                <span className="font-mono text-[11px] text-ink-faint transition-colors duration-300 group-hover:text-signal">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
               </div>
+              <ul className="mt-6 flex flex-wrap gap-2">
+                {cat.items.map((item) => (
+                  <li
+                    key={item}
+                    className="rounded-md border border-hairline-strong px-2.5 py-1 font-mono text-[12px] text-ink-muted transition-colors duration-300 group-hover:border-white/15 group-hover:text-ink"
+                  >
+                    {item}
+                  </li>
+                ))}
+              </ul>
+              </Spotlight>
             </StaggerItem>
           ))}
         </StaggerGroup>

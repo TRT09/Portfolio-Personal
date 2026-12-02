@@ -1,80 +1,103 @@
-import { Eyebrow } from "@/components/ui/Badge";
-import { Reveal, StaggerGroup, StaggerItem } from "@/components/motion/Reveal";
-import { personal } from "@/content/site";
-import { FiGithub, FiLinkedin, FiMail } from "react-icons/fi";
 import { HiArrowUpRight } from "react-icons/hi2";
+import { Eyebrow } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { CopyEmail } from "@/components/ui/CopyEmail";
+import { Reveal } from "@/components/motion/Reveal";
+import { TextReveal } from "@/components/motion/TextReveal";
+import { Magnetic } from "@/components/motion/Magnetic";
+import { personal } from "@/content/site";
 
 const links = [
-  {
-    label: "Email",
-    value: personal.email,
-    href: `mailto:${personal.email}`,
-    icon: FiMail,
-    external: false,
-  },
-  {
-    label: "GitHub",
-    value: "github.com/arydub-dev",
-    href: personal.github,
-    icon: FiGithub,
-    external: true,
-  },
-  {
-    label: "LinkedIn",
-    value: "linkedin.com",
-    href: personal.linkedin,
-    icon: FiLinkedin,
-    external: true,
-  },
+  { label: "GitHub", value: `github.com/${personal.githubHandle}`, href: personal.github },
+  { label: "LinkedIn", value: "in/aryan-d", href: personal.linkedin },
 ];
 
 export function Contact() {
   return (
-    <section id="contact" className="section-py border-t border-hairline">
+    <section
+      id="contact"
+      aria-labelledby="contact-title"
+      className="relative isolate overflow-hidden border-t border-hairline section-py"
+    >
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+        <div className="absolute -bottom-1/2 left-1/2 h-[700px] w-[1100px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(200,240,60,0.08),transparent)]" />
+      </div>
+
       <div className="container-page">
-        <Reveal className="max-w-2xl">
-          <Eyebrow>Contact</Eyebrow>
-          <h2 className="mt-5 text-[2.1rem] font-semibold leading-[1.12] tracking-[-0.025em] text-ink sm:text-[2.5rem]">
-            Get in touch.
+        <Reveal>
+          <Eyebrow index="04">Contact</Eyebrow>
+          <h2
+            id="contact-title"
+            className="text-display mt-8 max-w-[20ch] text-[clamp(2.5rem,6.4vw,5.25rem)]"
+          >
+            <TextReveal
+              stagger={0.06}
+              segments={[
+                { text: "Hiring for an IT or", br: true },
+                { text: "technology role?", br: true },
+                { text: "Let's talk.", className: "text-signal" },
+              ]}
+            />
           </h2>
         </Reveal>
 
-        <StaggerGroup
-          className="mt-10 grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-hairline-strong bg-hairline sm:grid-cols-3"
-          stagger={0.06}
-        >
-          {links.map((link) => {
-            const Icon = link.icon;
-            return (
-              <StaggerItem key={link.label}>
-                <a
-                  href={link.href}
-                  target={link.external ? "_blank" : undefined}
-                  rel={link.external ? "noopener noreferrer" : undefined}
-                  className="group flex h-full items-center justify-between gap-4 bg-paper-raised p-7 transition-colors duration-300 hover:bg-paper"
+        <div className="mt-14 grid grid-cols-1 gap-12 lg:grid-cols-[1fr_minmax(0,30rem)] lg:items-end">
+          <Reveal delay={0.05}>
+            <p className="max-w-[32rem] text-[17px] leading-[1.7] text-ink-muted">
+              I&apos;m looking to join a team in IT and technology management, where I can
+              connect business operations with the systems that support them. I&apos;d welcome
+              a conversation about your team and how I can contribute.
+            </p>
+            <div className="mt-9">
+              <Magnetic>
+                <Button
+                  href={`mailto:${personal.email}`}
+                  size="lg"
+                  icon={<HiArrowUpRight size={15} />}
                 >
-                  <span className="flex items-center gap-4">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-full border border-hairline-strong text-ink-muted transition-colors group-hover:border-ink group-hover:text-ink">
-                      <Icon size={16} />
-                    </span>
-                    <span>
-                      <span className="block text-[14.5px] font-semibold text-ink">
-                        {link.label}
+                  Email Me
+                </Button>
+              </Magnetic>
+            </div>
+          </Reveal>
+
+          <Reveal delay={0.1}>
+            <ul className="divide-y divide-hairline border-y border-hairline">
+              <li className="flex items-center justify-between gap-4 py-5">
+                <div className="min-w-0">
+                  <span className="text-label text-ink-faint">Email</span>
+                  <a
+                    href={`mailto:${personal.email}`}
+                    className="mt-1.5 block truncate text-[17px] tracking-[-0.01em] text-ink transition-colors hover:text-signal sm:text-[19px]"
+                  >
+                    {personal.email}
+                  </a>
+                </div>
+                <CopyEmail email={personal.email} />
+              </li>
+              {links.map((l) => (
+                <li key={l.label}>
+                  <a
+                    href={l.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex items-center justify-between gap-4 py-5"
+                  >
+                    <span className="min-w-0">
+                      <span className="text-label block text-ink-faint">{l.label}</span>
+                      <span className="mt-1.5 block truncate text-[17px] tracking-[-0.01em] text-ink transition-colors group-hover:text-signal sm:text-[19px]">
+                        {l.value}
                       </span>
-                      <span className="block text-[12.5px] text-ink-faint">
-                        {link.value}
-                      </span>
                     </span>
-                  </span>
-                  <HiArrowUpRight
-                    size={16}
-                    className="text-ink-faint transition-colors group-hover:text-ink"
-                  />
-                </a>
-              </StaggerItem>
-            );
-          })}
-        </StaggerGroup>
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-hairline-strong text-ink-muted transition-all duration-300 group-hover:rotate-45 group-hover:border-signal/50 group-hover:text-signal">
+                      <HiArrowUpRight size={15} />
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </Reveal>
+        </div>
       </div>
     </section>
   );

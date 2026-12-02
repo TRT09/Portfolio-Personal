@@ -1,51 +1,61 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { SmoothScrollProvider } from "@/components/motion/SmoothScrollProvider";
-import { personal } from "@/content/site";
+import { personal, siteUrl } from "@/content/site";
 
-// NOTE: next/font/google requires network access to fonts.googleapis.com at
-// build time. If your environment has that access, you can swap this back to:
-//   import { Geist, Geist_Mono } from "next/font/google";
-// For environments without it, we fall back to local system font stacks
-// defined directly in globals.css (--font-geist-sans / --font-geist-mono
-// variables), which still gives a clean geometric sans + mono pairing.
+const geistSans = Geist({
+  subsets: ["latin"],
+  variable: "--font-geist-sans",
+  display: "swap",
+});
 
-const siteUrl = "https://example.com"; // TODO: replace with your real domain
+const geistMono = Geist_Mono({
+  subsets: ["latin"],
+  variable: "--font-geist-mono",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: `${personal.name} — ${personal.tagline}`,
-    template: `%s — ${personal.name}`,
+    default: personal.seoTitle,
+    template: `%s | ${personal.name}`,
   },
-  description: personal.subheadline,
+  description: personal.seoDescription,
   keywords: [
-    "enterprise software engineer",
-    "operational intelligence",
-    "distributed systems",
-    "AI decision support",
-    "supply chain platform",
-    "emergency operations platform",
-    "system architecture",
+    "Aryan Dubey",
+    "IT management",
+    "technology management",
+    "information sciences and technology",
+    "Penn State IST",
+    "business analysis",
+    "systems analysis",
+    "software development",
+    "portfolio",
   ],
-  authors: [{ name: personal.name }],
+  authors: [{ name: personal.name, url: siteUrl }],
   creator: personal.name,
+  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     url: siteUrl,
-    title: `${personal.name} — ${personal.tagline}`,
-    description: personal.subheadline,
-    siteName: `${personal.name}`,
-    images: [{ url: "/og-image.png", width: 1200, height: 630 }],
+    title: personal.seoTitle,
+    description: personal.seoDescription,
+    siteName: personal.name,
+    locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
-    title: `${personal.name} — ${personal.tagline}`,
-    description: personal.subheadline,
-    images: ["/og-image.png"],
+    title: personal.seoTitle,
+    description: personal.seoDescription,
   },
   robots: { index: true, follow: true },
-  icons: { icon: "/favicon.ico" },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0a0a0b",
+  colorScheme: "dark",
 };
 
 export default function RootLayout({
@@ -58,19 +68,27 @@ export default function RootLayout({
     "@type": "Person",
     name: personal.name,
     url: siteUrl,
+    jobTitle: personal.role,
+    image: `${siteUrl}/images/aryan-dubey.webp`,
+    email: `mailto:${personal.email}`,
     alumniOf: personal.education.school,
     sameAs: [personal.github, personal.linkedin],
-    description: personal.subheadline,
+    description: personal.seoDescription,
   };
 
   return (
-    <html lang="en" className="h-full antialiased">
-      <body className="min-h-full flex flex-col bg-paper text-ink">
+    <html
+      lang="en"
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+    >
+      <body className="flex min-h-full flex-col bg-paper text-ink">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        <div className="noise-overlay" aria-hidden="true" />
+        <a href="#main" className="skip-link">
+          Skip to content
+        </a>
         <SmoothScrollProvider>{children}</SmoothScrollProvider>
       </body>
     </html>

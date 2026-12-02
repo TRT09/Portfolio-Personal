@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { caseStudies, getCaseStudy } from "@/content/projects";
@@ -26,8 +27,13 @@ export async function generateMetadata({
   if (!project) return {};
   return {
     title: `${project.name} — ${project.tagline}`,
-    description: project.summary,
-    openGraph: { title: project.name, description: project.summary },
+    description: project.shortDescription,
+    alternates: { canonical: `/case-studies/${project.slug}` },
+    openGraph: {
+      title: `${project.name} — Case Study`,
+      description: project.shortDescription,
+      url: `/case-studies/${project.slug}`,
+    },
   };
 }
 
@@ -40,37 +46,44 @@ export default async function CaseStudyPage({
   const project = getCaseStudy(slug);
   if (!project) notFound();
 
-  const accentTone = project.accent === "green" ? "signal" : "amber";
+  const accentTone = project.accent === "amber" ? "amber" : "signal";
+  const idx = caseStudies.findIndex((c) => c.slug === project.slug);
+  const next = caseStudies[(idx + 1) % caseStudies.length];
+  const gallery =
+    project.galleryScreenshots?.filter((g) => g.src !== project.heroScreenshot?.src) ?? [];
 
   return (
     <>
       <Navbar />
-      <main className="flex-1 pt-28 md:pt-32">
+      <main id="main" className="flex-1 pt-28 md:pt-36">
         {/* Header */}
         <section className="container-page">
           <Reveal>
-            <a
-              href="/#projects"
+            <Link
+              href="/#work"
               className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-ink-muted hover:text-ink"
             >
-              <HiArrowLeft size={14} /> Back to projects
-            </a>
+              <HiArrowLeft size={14} /> Back to work
+            </Link>
 
             <div className="mt-6 flex items-center gap-3">
               <Badge tone={accentTone}>{project.tagline}</Badge>
             </div>
 
-            <h1 className="mt-5 text-[2.6rem] font-semibold leading-[1.05] tracking-[-0.03em] text-ink sm:text-[3.2rem]">
+            <h1 className="text-display mt-6 text-[clamp(3rem,8vw,6rem)]">
               {project.name}
             </h1>
             <p className="mt-5 max-w-3xl text-[16px] leading-[1.7] text-ink-muted">
               {project.summary}
             </p>
+            {project.status && (
+              <p className="mt-4 font-mono text-[12px] text-ink-faint">{project.status}</p>
+            )}
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
               {project.liveUrl && (
                 <Button href={project.liveUrl} external icon={<HiArrowUpRight />}>
-                  Live Demo
+                  {project.liveLabel ?? "View Live Project"}
                 </Button>
               )}
               {project.githubUrl && !project.githubUrl.startsWith("TODO") && (
@@ -103,17 +116,18 @@ export default async function CaseStudyPage({
               src={project.heroScreenshot?.src}
               alt={project.heroScreenshot?.alt ?? `${project.name} dashboard`}
               label={project.heroScreenshot?.label ?? `${project.name} · Overview`}
-              aspect="16/8"
+              priority
             />
           </Reveal>
         </section>
 
         {/* Problem */}
+        {project.problem?.length ? (
         <section className="section-py border-t border-hairline">
           <div className="container-page">
             <Reveal className="max-w-xl">
               <Eyebrow>The Problem</Eyebrow>
-              <h2 className="mt-5 text-[1.9rem] font-semibold leading-[1.15] tracking-[-0.02em] text-ink">
+              <h2 className="mt-5 text-[clamp(1.75rem,3.4vw,2.5rem)] font-semibold leading-[1.1] tracking-[-0.035em] text-ink">
                 Why this is hard.
               </h2>
             </Reveal>
@@ -134,14 +148,15 @@ export default async function CaseStudyPage({
             </StaggerGroup>
           </div>
         </section>
+        ) : null}
 
         {/* Solution */}
         <section className="section-py border-t border-hairline bg-paper-raised/60">
           <div className="container-page grid grid-cols-1 gap-12 lg:grid-cols-[0.9fr_1.1fr]">
             <Reveal>
               <Eyebrow>The Solution</Eyebrow>
-              <h2 className="mt-5 text-[1.9rem] font-semibold leading-[1.15] tracking-[-0.02em] text-ink">
-                One platform, one operational picture.
+              <h2 className="mt-5 text-[clamp(1.75rem,3.4vw,2.5rem)] font-semibold leading-[1.1] tracking-[-0.035em] text-ink">
+                {project.solutionTitle ?? "One platform, one operational picture."}
               </h2>
               <p className="mt-4 text-[15px] leading-[1.7] text-ink-muted">
                 {project.solution}
@@ -166,11 +181,12 @@ export default async function CaseStudyPage({
         </section>
 
         {/* Deployment context */}
+        {project.deploymentContext && project.rolloutPhases?.length ? (
         <section className="section-py border-t border-hairline">
           <div className="container-page grid grid-cols-1 gap-12 lg:grid-cols-[0.9fr_1.1fr]">
             <Reveal>
               <Eyebrow>Deployment Context</Eyebrow>
-              <h2 className="mt-5 text-[1.9rem] font-semibold leading-[1.15] tracking-[-0.02em] text-ink">
+              <h2 className="mt-5 text-[clamp(1.75rem,3.4vw,2.5rem)] font-semibold leading-[1.1] tracking-[-0.035em] text-ink">
                 Built for operators, not demos.
               </h2>
               <p className="mt-4 text-[15px] leading-[1.7] text-ink-muted">
@@ -199,13 +215,15 @@ export default async function CaseStudyPage({
             </Reveal>
           </div>
         </section>
+        ) : null}
 
         {/* Operators */}
+        {project.operators?.length ? (
         <section className="section-py border-t border-hairline bg-paper-raised/60">
           <div className="container-page">
             <Reveal className="max-w-xl">
               <Eyebrow>Operators & Decisions</Eyebrow>
-              <h2 className="mt-5 text-[1.9rem] font-semibold leading-[1.15] tracking-[-0.02em] text-ink">
+              <h2 className="mt-5 text-[clamp(1.75rem,3.4vw,2.5rem)] font-semibold leading-[1.1] tracking-[-0.035em] text-ink">
                 Who uses this, and what&apos;s at stake.
               </h2>
             </Reveal>
@@ -231,13 +249,15 @@ export default async function CaseStudyPage({
             </StaggerGroup>
           </div>
         </section>
+        ) : null}
 
         {/* Deployment stories */}
+        {project.deploymentStories?.length ? (
         <section className="section-py border-t border-hairline">
           <div className="container-page">
             <Reveal className="max-w-xl">
               <Eyebrow>Deployment Stories</Eyebrow>
-              <h2 className="mt-5 text-[1.9rem] font-semibold leading-[1.15] tracking-[-0.02em] text-ink">
+              <h2 className="mt-5 text-[clamp(1.75rem,3.4vw,2.5rem)] font-semibold leading-[1.1] tracking-[-0.035em] text-ink">
                 How the system earns trust in practice.
               </h2>
             </Reveal>
@@ -294,13 +314,14 @@ export default async function CaseStudyPage({
             </div>
           </div>
         </section>
+        ) : null}
 
         {/* Current Features */}
         <section className="section-py border-t border-hairline">
           <div className="container-page">
             <Reveal className="max-w-xl">
               <Eyebrow>Current Features</Eyebrow>
-              <h2 className="mt-5 text-[1.9rem] font-semibold leading-[1.15] tracking-[-0.02em] text-ink">
+              <h2 className="mt-5 text-[clamp(1.75rem,3.4vw,2.5rem)] font-semibold leading-[1.1] tracking-[-0.035em] text-ink">
                 What it does today.
               </h2>
             </Reveal>
@@ -308,7 +329,7 @@ export default async function CaseStudyPage({
             <StaggerGroup className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {project.features.map((f) => (
                 <StaggerItem key={f.title}>
-                  <div className="h-full rounded-2xl border border-hairline-strong bg-paper-raised p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_50px_-30px_rgba(11,14,20,0.25)]">
+                  <div className="h-full rounded-2xl border border-hairline-strong bg-paper-raised p-6 transition-all duration-300 hover:-translate-y-1 hover:border-white/20">
                     <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-ink">
                       {f.title}
                     </h3>
@@ -322,86 +343,37 @@ export default async function CaseStudyPage({
           </div>
         </section>
 
-        {/* Screenshots */}
-        <section className="section-py border-t border-hairline bg-paper-raised/60">
-          <div className="container-page">
-            <Reveal className="max-w-xl">
-              <Eyebrow>Screenshots</Eyebrow>
-              <h2 className="mt-5 text-[1.9rem] font-semibold leading-[1.15] tracking-[-0.02em] text-ink">
-                What it looks like.
-              </h2>
-              {!project.galleryScreenshots?.length && (
-                <p className="mt-3 text-[14px] text-ink-faint">
-                  Placeholders — drop real screenshots into{" "}
-                  <code className="rounded bg-ink/[0.05] px-1.5 py-0.5 font-mono text-[12.5px]">
-                    /public/projects/{project.slug}/
-                  </code>{" "}
-                  and set the{" "}
-                  <code className="rounded bg-ink/[0.05] px-1.5 py-0.5 font-mono text-[12.5px]">
-                    src
-                  </code>{" "}
-                  on each frame.
-                </p>
-              )}
-            </Reveal>
-
-            <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
-              {project.galleryScreenshots?.length ? (
-                project.galleryScreenshots.map((shot, i) => (
+        {/* Additional screenshots (only when there are more than the hero) */}
+        {gallery.length > 0 && (
+          <section className="section-py border-t border-hairline bg-paper-raised/60">
+            <div className="container-page">
+              <Reveal className="max-w-xl">
+                <Eyebrow>Screenshots</Eyebrow>
+                <h2 className="mt-5 text-[clamp(1.75rem,3.4vw,2.5rem)] font-semibold leading-[1.1] tracking-[-0.035em] text-ink">
+                  What it looks like.
+                </h2>
+              </Reveal>
+              <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
+                {gallery.map((shot, i) => (
                   <Reveal
                     key={shot.src}
                     delay={i * 0.06}
-                    className={
-                      project.galleryScreenshots!.length === 1
-                        ? "md:col-span-2"
-                        : undefined
-                    }
+                    className={gallery.length === 1 ? "md:col-span-2" : undefined}
                   >
-                    <ScreenshotFrame
-                      src={shot.src}
-                      alt={shot.alt}
-                      label={shot.label}
-                    />
+                    <ScreenshotFrame src={shot.src} alt={shot.alt} label={shot.label} />
                   </Reveal>
-                ))
-              ) : (
-                <>
-                  <Reveal>
-                    <ScreenshotFrame
-                      alt={`${project.name} dashboard view`}
-                      label="Dashboard"
-                    />
-                  </Reveal>
-                  <Reveal delay={0.06}>
-                    <ScreenshotFrame
-                      alt={`${project.name} operational view`}
-                      label="Operations"
-                    />
-                  </Reveal>
-                  <Reveal delay={0.12}>
-                    <ScreenshotFrame
-                      alt={`${project.name} simulation view`}
-                      label="Simulation"
-                    />
-                  </Reveal>
-                  <Reveal delay={0.18}>
-                    <ScreenshotFrame
-                      alt={`${project.name} reporting view`}
-                      label="Reporting"
-                    />
-                  </Reveal>
-                </>
-              )}
+                ))}
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        )}
 
         {/* Architecture */}
         <section className="section-py border-t border-hairline">
           <div className="container-page">
             <Reveal className="max-w-xl">
               <Eyebrow>Architecture</Eyebrow>
-              <h2 className="mt-5 text-[1.9rem] font-semibold leading-[1.15] tracking-[-0.02em] text-ink">
+              <h2 className="mt-5 text-[clamp(1.75rem,3.4vw,2.5rem)] font-semibold leading-[1.1] tracking-[-0.035em] text-ink">
                 A clean, layered, modular system.
               </h2>
             </Reveal>
@@ -427,16 +399,18 @@ export default async function CaseStudyPage({
               </Reveal>
             </div>
 
+            {project.integrationNote && (
             <Reveal delay={0.15}>
               <div className="mt-8 rounded-xl border border-hairline bg-paper-raised p-5 lg:p-6">
                 <h3 className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-faint">
-                  On integrations
+                  {project.noteTitle ?? "On integrations"}
                 </h3>
                 <p className="mt-3 max-w-3xl text-[13.5px] leading-[1.7] text-ink-muted">
                   {project.integrationNote}
                 </p>
               </div>
             </Reveal>
+            )}
           </div>
         </section>
 
@@ -445,8 +419,8 @@ export default async function CaseStudyPage({
           <div className="container-page">
             <Reveal className="max-w-xl">
               <Eyebrow>Technology</Eyebrow>
-              <h2 className="mt-5 text-[1.9rem] font-semibold leading-[1.15] tracking-[-0.02em] text-ink">
-                The stack it's built on.
+              <h2 className="mt-5 text-[clamp(1.75rem,3.4vw,2.5rem)] font-semibold leading-[1.1] tracking-[-0.035em] text-ink">
+                The stack it&apos;s built on.
               </h2>
             </Reveal>
 
@@ -466,8 +440,8 @@ export default async function CaseStudyPage({
         <section className="section-py border-t border-hairline">
           <div className="container-page">
             <Reveal className="max-w-xl">
-              <Eyebrow>Technical Challenges</Eyebrow>
-              <h2 className="mt-5 text-[1.9rem] font-semibold leading-[1.15] tracking-[-0.02em] text-ink">
+              <Eyebrow>{project.challengesEyebrow ?? "Technical Challenges"}</Eyebrow>
+              <h2 className="mt-5 text-[clamp(1.75rem,3.4vw,2.5rem)] font-semibold leading-[1.1] tracking-[-0.035em] text-ink">
                 The hard parts, and how I reasoned about them.
               </h2>
             </Reveal>
@@ -489,12 +463,58 @@ export default async function CaseStudyPage({
           </div>
         </section>
 
+        {/* Testing & privacy (optional) */}
+        {project.testing || project.privacy ? (
+          <section className="section-py border-t border-hairline bg-paper-raised/60">
+            <div className="container-page grid grid-cols-1 gap-12 lg:grid-cols-2 lg:gap-16">
+              {project.testing && (
+                <Reveal>
+                  <Eyebrow>Testing</Eyebrow>
+                  <h2 className="mt-5 text-[clamp(1.75rem,3.4vw,2.5rem)] font-semibold leading-[1.1] tracking-[-0.035em] text-ink">
+                    {project.testing.title}
+                  </h2>
+                  <p className="mt-4 text-[15px] leading-[1.7] text-ink-muted">
+                    {project.testing.intro}
+                  </p>
+                  <ul className="mt-6 space-y-3">
+                    {project.testing.points.map((t) => (
+                      <li key={t} className="flex gap-3 text-[14.5px] leading-[1.6] text-ink-muted">
+                        <span className="mt-[9px] h-1 w-1 shrink-0 rounded-full bg-signal" />
+                        {t}
+                      </li>
+                    ))}
+                  </ul>
+                </Reveal>
+              )}
+              {project.privacy && (
+                <Reveal delay={0.08}>
+                  <Eyebrow>Privacy &amp; UX</Eyebrow>
+                  <h2 className="mt-5 text-[clamp(1.75rem,3.4vw,2.5rem)] font-semibold leading-[1.1] tracking-[-0.035em] text-ink">
+                    Nothing leaves the Mac.
+                  </h2>
+                  <div className="mt-6 flex flex-col gap-px overflow-hidden rounded-2xl border border-hairline-strong bg-hairline">
+                    {project.privacy.map((item) => (
+                      <div key={item.title} className="bg-paper-raised p-5">
+                        <h3 className="text-[14px] font-semibold text-ink">{item.title}</h3>
+                        <p className="mt-1.5 text-[13.5px] leading-[1.6] text-ink-muted">
+                          {item.description}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </Reveal>
+              )}
+            </div>
+          </section>
+        ) : null}
+
         {/* Business Value */}
+        {project.businessValue?.length ? (
         <section className="section-py border-t border-hairline bg-paper-raised/60">
           <div className="container-page">
             <Reveal className="max-w-xl">
               <Eyebrow>Business Value</Eyebrow>
-              <h2 className="mt-5 text-[1.9rem] font-semibold leading-[1.15] tracking-[-0.02em] text-ink">
+              <h2 className="mt-5 text-[clamp(1.75rem,3.4vw,2.5rem)] font-semibold leading-[1.1] tracking-[-0.035em] text-ink">
                 Why it matters to an organization.
               </h2>
             </Reveal>
@@ -515,13 +535,15 @@ export default async function CaseStudyPage({
             </StaggerGroup>
           </div>
         </section>
+        ) : null}
 
         {/* Deployment constraints */}
+        {project.deploymentConstraints?.length ? (
         <section className="section-py border-t border-hairline">
           <div className="container-page">
             <Reveal className="max-w-xl">
               <Eyebrow>Deployment Constraints</Eyebrow>
-              <h2 className="mt-5 text-[1.9rem] font-semibold leading-[1.15] tracking-[-0.02em] text-ink">
+              <h2 className="mt-5 text-[clamp(1.75rem,3.4vw,2.5rem)] font-semibold leading-[1.1] tracking-[-0.035em] text-ink">
                 What real organizations require.
               </h2>
             </Reveal>
@@ -542,13 +564,15 @@ export default async function CaseStudyPage({
             </StaggerGroup>
           </div>
         </section>
+        ) : null}
 
         {/* Adoption outcomes */}
+        {project.adoptionOutcomes?.length ? (
         <section className="section-py border-t border-hairline bg-paper-raised/60">
           <div className="container-page">
             <Reveal className="max-w-xl">
               <Eyebrow>Adoption Outcomes</Eyebrow>
-              <h2 className="mt-5 text-[1.9rem] font-semibold leading-[1.15] tracking-[-0.02em] text-ink">
+              <h2 className="mt-5 text-[clamp(1.75rem,3.4vw,2.5rem)] font-semibold leading-[1.1] tracking-[-0.035em] text-ink">
                 What changes when the deployment works.
               </h2>
             </Reveal>
@@ -569,14 +593,16 @@ export default async function CaseStudyPage({
             </StaggerGroup>
           </div>
         </section>
+        ) : null}
 
         {/* Future Roadmap */}
+        {project.roadmap?.length ? (
         <section className="section-py border-t border-hairline">
           <div className="container-page">
             <Reveal className="max-w-xl">
               <Eyebrow>Future Roadmap</Eyebrow>
-              <h2 className="mt-5 text-[1.9rem] font-semibold leading-[1.15] tracking-[-0.02em] text-ink">
-                Where it's headed next.
+              <h2 className="mt-5 text-[clamp(1.75rem,3.4vw,2.5rem)] font-semibold leading-[1.1] tracking-[-0.035em] text-ink">
+                Where it&apos;s headed next.
               </h2>
             </Reveal>
 
@@ -596,13 +622,15 @@ export default async function CaseStudyPage({
             </StaggerGroup>
           </div>
         </section>
+        ) : null}
 
         {/* Lessons Learned */}
+        {project.lessonsLearned?.length ? (
         <section className="section-py border-t border-hairline bg-paper-raised/60">
           <div className="container-page">
             <Reveal className="max-w-xl">
               <Eyebrow>Lessons Learned</Eyebrow>
-              <h2 className="mt-5 text-[1.9rem] font-semibold leading-[1.15] tracking-[-0.02em] text-ink">
+              <h2 className="mt-5 text-[clamp(1.75rem,3.4vw,2.5rem)] font-semibold leading-[1.1] tracking-[-0.035em] text-ink">
                 What building it taught me.
               </h2>
             </Reveal>
@@ -623,23 +651,20 @@ export default async function CaseStudyPage({
             </div>
           </div>
         </section>
+        ) : null}
 
         {/* Next project / CTA */}
         <section className="border-t border-hairline">
           <div className="container-page flex flex-col items-start justify-between gap-6 py-16 sm:flex-row sm:items-center">
             <div>
-              <Eyebrow>Keep exploring</Eyebrow>
+              <Eyebrow>Next project</Eyebrow>
               <h3 className="mt-3 text-[1.6rem] font-semibold tracking-[-0.02em] text-ink">
-                See the other platform
+                {next.name}
+                <span className="text-ink-faint"> — {next.tagline}</span>
               </h3>
             </div>
-            <Button
-              href={`/case-studies/${
-                caseStudies.find((c) => c.slug !== project.slug)?.slug
-              }`}
-              icon={<HiArrowUpRight />}
-            >
-              {caseStudies.find((c) => c.slug !== project.slug)?.name}
+            <Button href={`/case-studies/${next.slug}`} icon={<HiArrowUpRight />}>
+              Read case study
             </Button>
           </div>
         </section>

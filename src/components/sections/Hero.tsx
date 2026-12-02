@@ -1,202 +1,185 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { Button } from "@/components/ui/Button";
-import { Eyebrow } from "@/components/ui/Badge";
+import { useRef, type PointerEvent } from "react";
+import {
+  motion,
+  useMotionTemplate,
+  useMotionValue,
+  useScroll,
+  useTransform,
+} from "framer-motion";
 import { Magnetic } from "@/components/motion/Magnetic";
+import { HiArrowUpRight, HiArrowDown } from "react-icons/hi2";
+import { Button } from "@/components/ui/Button";
+import { AnchorLink } from "@/components/ui/AnchorLink";
+import { SocialLinks } from "@/components/ui/SocialLinks";
+import { TerminalCard } from "@/components/sections/TerminalCard";
 import { personal } from "@/content/site";
-import { HiArrowRight } from "react-icons/hi";
-import { HiArrowDown } from "react-icons/hi2";
-import { FiGithub, FiMail } from "react-icons/fi";
 
-const easeOutExpo = [0.16, 1, 0.3, 1] as const;
+const ease = [0.16, 1, 0.3, 1] as const;
 
-function fadeUp(delay = 0) {
+const headlineMuted = ["From", "business", "problem"];
+const headlineStrong = ["to", "working", "solution."];
+
+function Word({ children, i, strong }: { children: string; i: number; strong?: boolean }) {
+  return (
+    <span className="inline-block overflow-hidden pb-[0.08em] align-bottom">
+      <motion.span
+        className={`inline-block origin-bottom-left ${strong ? "text-ink" : "text-ink-faint"}`}
+        initial={{ y: "110%", rotate: 5 }}
+        animate={{ y: "0%", rotate: 0 }}
+        transition={{ duration: 0.9, delay: 0.15 + i * 0.055, ease }}
+      >
+        {children}
+      </motion.span>
+    </span>
+  );
+}
+
+function fadeUp(delay: number) {
   return {
-    initial: { opacity: 0, y: 22 },
+    initial: { opacity: 0, y: 16 },
     animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.8, delay, ease: easeOutExpo },
+    transition: { duration: 0.8, delay, ease },
   };
 }
 
 export function Hero() {
+  const ref = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
+  const headlineY = useTransform(scrollYProgress, [0, 1], [0, -140]);
+  const headlineOpacity = useTransform(scrollYProgress, [0, 0.75], [1, 0.1]);
+  const terminalY = useTransform(scrollYProgress, [0, 1], [0, 80]);
+
+  // Cursor-following light that brightens the grid under the pointer.
+  const mx = useMotionValue(-1000);
+  const my = useMotionValue(-1000);
+  const gridMask = useMotionTemplate`radial-gradient(260px circle at ${mx}px ${my}px, #000 0%, transparent 100%)`;
+  const glow = useMotionTemplate`radial-gradient(500px circle at ${mx}px ${my}px, rgba(200,240,60,0.06), transparent 70%)`;
+
+  function onPointerMove(e: PointerEvent<HTMLElement>) {
+    if (e.pointerType === "touch" || !ref.current) return;
+    const r = ref.current.getBoundingClientRect();
+    mx.set(e.clientX - r.left);
+    my.set(e.clientY - r.top);
+  }
+
   return (
     <section
+      ref={ref}
       id="top"
-      className="relative overflow-hidden pt-36 pb-20 md:pt-44 md:pb-28"
+      aria-labelledby="hero-title"
+      onPointerMove={onPointerMove}
+      onPointerLeave={() => {
+        mx.set(-1000);
+        my.set(-1000);
+      }}
+      className="relative isolate overflow-hidden pb-24 pt-32 sm:pt-40 md:pb-32 lg:pt-44"
     >
-      {/* Ambient gradient field */}
-      <div className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute left-1/2 top-[-12%] h-[560px] w-[920px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(24,80,58,0.08),transparent)]" />
-        <div className="absolute right-[-10%] top-[18%] h-[420px] w-[420px] rounded-full bg-[radial-gradient(closest-side,rgba(168,118,47,0.06),transparent)]" />
-        <svg
-          className="absolute inset-0 h-full w-full opacity-[0.4]"
-          aria-hidden
-        >
-          <defs>
-            <pattern
-              id="grid"
-              width="56"
-              height="56"
-              patternUnits="userSpaceOnUse"
-            >
-              <path
-                d="M 56 0 L 0 0 0 56"
-                fill="none"
-                stroke="var(--color-hairline)"
-                strokeWidth="1"
-              />
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill="url(#grid)" />
-        </svg>
-        <div className="absolute inset-0 bg-[linear-gradient(to_bottom,transparent_0%,var(--color-paper)_92%)]" />
+      {/* Ambient background */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+        <div className="bg-grid absolute inset-0" />
+        <motion.div
+          className="absolute inset-0 [background-image:linear-gradient(to_right,rgba(200,240,60,0.22)_1px,transparent_1px),linear-gradient(to_bottom,rgba(200,240,60,0.22)_1px,transparent_1px)] [background-size:64px_64px]"
+          style={{ maskImage: gridMask, WebkitMaskImage: gridMask }}
+        />
+        <motion.div className="absolute inset-0" style={{ background: glow }} />
+        <div className="absolute -top-40 left-1/2 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(200,240,60,0.07),transparent)]" />
+        <div className="noise absolute inset-0" />
       </div>
 
-      <div className="container-page relative grid grid-cols-1 gap-16 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
-        {/* Left: headline */}
-        <div>
-          <motion.div {...fadeUp(0)}>
-            <Eyebrow>{personal.education.school}</Eyebrow>
-          </motion.div>
+      <div className="container-page">
+        <motion.p {...fadeUp(0)} className="text-label flex items-center gap-3 text-ink-muted">
+          <span className="relative flex h-2 w-2" aria-hidden>
+            <span className="absolute inset-0 animate-ping rounded-full bg-signal opacity-60 [animation-duration:2.4s]" />
+            <span className="relative h-2 w-2 rounded-full bg-signal" />
+          </span>
+          {personal.intro}
+        </motion.p>
 
-          <motion.h1
-            {...fadeUp(0.08)}
-            className="mt-6 text-[2.6rem] font-semibold leading-[1.05] tracking-[-0.03em] text-ink sm:text-[3.4rem] lg:text-[3.85rem]"
-          >
-            Building software for{" "}
-            <span className="relative inline-block">
-              <span className="relative z-10">complex operational</span>
-            </span>{" "}
-            environments.
-          </motion.h1>
-
-          <motion.p
-            {...fadeUp(0.18)}
-            className="mt-7 max-w-[36rem] text-[17px] leading-[1.6] text-ink-muted"
-          >
-            {personal.subheadline}
-          </motion.p>
-
-          <motion.div
-            {...fadeUp(0.28)}
-            className="mt-10 flex flex-wrap items-center gap-3"
-          >
-            <Magnetic>
-              <Button href="#projects" size="lg" icon={<HiArrowRight />}>
-                View Projects
-              </Button>
-            </Magnetic>
-            <Button
-              href={personal.github}
-              external
-              variant="secondary"
-              size="lg"
-              icon={<FiGithub />}
-              iconPosition="left"
-            >
-              GitHub
-            </Button>
-            <Button
-              href="#contact"
-              variant="ghost"
-              size="lg"
-              icon={<FiMail />}
-              iconPosition="left"
-            >
-              Contact
-            </Button>
-          </motion.div>
-
-          <motion.div
-            {...fadeUp(0.38)}
-            className="mt-14 flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-hairline pt-7 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-faint"
-          >
-            <span>Stakeholder workflows</span>
-            <span className="hidden sm:inline">·</span>
-            <span>Phased deployment</span>
-            <span className="hidden sm:inline">·</span>
-            <span>Decision support</span>
-          </motion.div>
-        </div>
-
-        {/* Right: mission-control style status panel */}
-        <motion.div
-          initial={{ opacity: 0, y: 30, scale: 0.97 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 1, delay: 0.3, ease: easeOutExpo }}
-          className="relative"
+        <motion.h1
+          id="hero-title"
+          style={{ y: headlineY, opacity: headlineOpacity }}
+          className="text-display mt-7 max-w-[18ch] text-[clamp(2.5rem,7.6vw,6rem)]"
         >
-          <div className="relative overflow-hidden rounded-[22px] border border-hairline-strong bg-paper-raised shadow-[0_30px_70px_-30px_rgba(11,14,20,0.25)]">
-            <div className="flex items-center justify-between border-b border-hairline px-5 py-3.5">
-              <div className="flex items-center gap-2">
-                <span className="h-2 w-2 rounded-full bg-alert/60" />
-                <span className="h-2 w-2 rounded-full bg-amber/60" />
-                <span className="h-2 w-2 rounded-full bg-signal-bright/70" />
-              </div>
-              <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-faint">
-                Mission Control
+          <span className="visually-hidden">{personal.headline}</span>
+          <span aria-hidden>
+            {headlineMuted.map((w, i) => (
+              <span key={w}>
+                <Word i={i}>{w}</Word>{" "}
               </span>
-            </div>
+            ))}
+            <br />
+            {headlineStrong.map((w, i) => (
+              <span key={w}>
+                <Word i={headlineMuted.length + i} strong>
+                  {w}
+                </Word>{" "}
+              </span>
+            ))}
+          </span>
+        </motion.h1>
 
-            <div className="grid grid-cols-2 gap-px bg-hairline">
-              {[
-                { label: "Operators modeled", value: "6", suffix: "+" },
-                { label: "Deployable platforms", value: "2", suffix: "" },
-                { label: "Decision workflows", value: "10", suffix: "+" },
-                { label: "Demo stand-up", value: "<60", suffix: "s" },
-              ].map((stat) => (
-                <div key={stat.label} className="bg-paper-raised p-5">
-                  <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-faint">
-                    {stat.label}
-                  </div>
-                  <div className="mt-2 font-mono text-[28px] font-medium tracking-[-0.02em] text-ink">
-                    {stat.value}
-                    <span className="text-[16px] text-ink-faint">
-                      {stat.suffix}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
+        <div className="mt-12 grid grid-cols-1 gap-14 lg:mt-16 lg:grid-cols-[1fr_minmax(0,500px)] lg:items-end lg:gap-20">
+          <div>
+            <motion.p
+              {...fadeUp(0.55)}
+              className="max-w-[34rem] text-[17px] leading-[1.65] text-ink-muted sm:text-[18px]"
+            >
+              {personal.description}
+            </motion.p>
 
-            <div className="border-t border-hairline px-5 py-4">
-              <div className="flex items-center gap-2 font-mono text-[11px] text-ink-faint">
-                <span className="relative flex h-1.5 w-1.5">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-signal-bright opacity-60" />
-                  <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-signal-bright" />
-                </span>
-                <span className="text-ink-muted">Live situation report</span>
-              </div>
-              <p className="mt-2 text-[13px] leading-relaxed text-ink-muted">
-                Two deployable operational platforms — supply chain intelligence
-                and emergency response coordination — each designed around the
-                operators who depend on them.
-              </p>
-            </div>
+            <motion.div {...fadeUp(0.65)} className="mt-9 flex flex-wrap items-center gap-3">
+              <Magnetic>
+                <Button href="/#work" anchor size="lg" icon={<HiArrowUpRight size={15} />}>
+                  Explore My Work
+                </Button>
+              </Magnetic>
+              <Magnetic>
+                <Button href="/#contact" anchor size="lg" variant="secondary">
+                  Contact Me
+                </Button>
+              </Magnetic>
+            </motion.div>
+
+            <motion.div {...fadeUp(0.75)} className="mt-10 flex items-center gap-5">
+              <SocialLinks />
+              <span className="h-px w-10 bg-hairline-strong" aria-hidden />
+              <span className="font-mono text-[12px] text-ink-faint">
+                Open to IT &amp; technology management roles
+              </span>
+            </motion.div>
           </div>
 
-          <div className="absolute -bottom-5 -right-5 -z-10 h-full w-full rounded-[22px] border border-hairline-strong bg-paper opacity-50" />
-        </motion.div>
+          <motion.div style={{ y: terminalY }}>
+            <motion.div
+              initial={{ opacity: 0, y: 40, rotateX: 18, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }}
+              transition={{ duration: 1.2, delay: 0.5, ease }}
+              style={{ transformPerspective: 1200 }}
+            >
+              <TerminalCard />
+            </motion.div>
+          </motion.div>
+        </div>
       </div>
 
-      <motion.a
-        href="#projects"
+      <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 0.8, delay: 1, ease: easeOutExpo }}
-        aria-label="Scroll to projects"
-        className="container-page mt-16 hidden items-center gap-3 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-faint transition-colors hover:text-ink md:flex"
+        transition={{ duration: 1, delay: 1.2 }}
+        className="container-page mt-20 hidden md:block"
       >
-        <motion.span
-          animate={{ y: [0, 5, 0] }}
-          transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
-          className="flex h-7 w-7 items-center justify-center rounded-full border border-hairline-strong"
+        <AnchorLink
+          href="/#about"
+          className="text-label inline-flex items-center gap-3 text-ink-faint transition-colors hover:text-ink"
         >
-          <HiArrowDown size={13} />
-        </motion.span>
-        Scroll to explore
-      </motion.a>
+          <span className="flex h-8 w-8 items-center justify-center rounded-full border border-hairline-strong">
+            <HiArrowDown size={13} />
+          </span>
+          Scroll
+        </AnchorLink>
+      </motion.div>
     </section>
   );
 }
